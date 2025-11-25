@@ -1,0 +1,78 @@
+// Isso já deve estar lá (Configuração do Banco)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. O SALÃO (Tenant) - Quem paga a gente
+model Salon {
+  id            String         @id @default(uuid()) // UUID é mais seguro que ID numérico (1, 2, 3)
+  name          String
+  slug          String         @unique // Para a URL (ex: meusistema.com/salao-do-joao)
+  createdAt     DateTime       @default(now())
+  
+  // Relacionamentos (O que esse salão tem?)
+  professionals Professional[]
+  services      Service[]
+  customers     Customer[]
+}
+
+// 2. O PROFISSIONAL (O Cabeleireiro)
+model Professional {
+  id        String   @id @default(uuid())
+  name      String
+  salonId   String   // Chave Estrangeira (De qual salão ele é?)
+
+  // NOVOS CAMPOS:
+  email     String   @unique // O email não pode repetir
+  password  String   // Aqui vai o hash da senha (nunca a senha real!)
+  
+  // A "Cola" do relacionamento com Salon
+  salon     Salon    @relation(fields: [salonId], references: [id])
+  
+  appointments Appointment[]
+}
+
+// 3. O SERVIÇO (Corte, Barba)
+model Service {
+  id          String   @id @default(uuid())
+  name        String
+  durationMin Int      // Duração em minutos (ex: 45)
+  price       Decimal
+  salonId     String
+  
+  salon       Salon    @relation(fields: [salonId], references: [id])
+  appointments Appointment[]
+}
+
+// 4. O CLIENTE FINAL
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   // Essencial para o WhatsApp
+  salonId   String
+  
+  salon     Salon    @relation(fields: [salonId], references: [id])
+  appointments Appointment[]
+}
+
+// 5. O AGENDAMENTO (A tabela principal)
+model Appointment {
+  id             String   @id @default(uuid())
+  startTime      DateTime // Data e hora do início
+  endTime        DateTime // Data e hora do fim (calculado via código)
+  
+  // Quem?
+  customerId     String
+  professionalId String
+  serviceId      String
+  
+  // Relacionamentos
+  customer       Customer     @relation(fields: [customerId], references: [id])
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  service        Service      @relation(fields: [serviceId], references: [id])
+}

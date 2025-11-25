@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ADICIONE ISSO PARA TESTAR */
+body {
+  background-color: red !important;
+}

@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: beauty_saas_db
+    ports:
+      - "5432:5432" # Mapeia a porta do container para seu PC
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: beauty_saas
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Garante que os dados não sumam se desligar
+
+volumes:
+  postgres_data:
